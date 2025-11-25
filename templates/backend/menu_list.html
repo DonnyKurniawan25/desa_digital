@@ -1,0 +1,128 @@
+{% extends 'backend/base_backend.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-bars"></i> Daftar Menu</h2>
+        <a href="{% url 'backend:menu_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Tambah Menu
+        </a>
+    </div>
+
+    <p style="color: #666; margin-bottom: 20px;">
+        <i class="fas fa-info-circle"></i> Drag dan drop untuk mengatur urutan menu
+    </p>
+
+    <ul class="menu-list" id="menuList">
+        {% for menu in menus %}
+        <li class="menu-item" data-id="{{ menu.id }}">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-grip-vertical" style="color: #999;"></i>
+                {% if menu.icon %}
+                <i class="{{ menu.icon }}" style="color: var(--primary-color);"></i>
+                {% else %}
+                <i class="fas fa-link" style="color: var(--primary-color);"></i>
+                {% endif %}
+                <div>
+                    <strong>{{ menu.nama }}</strong>
+                    <small style="display: block; color: #999;">/{{ menu.slug }}</small>
+                </div>
+            </div>
+            <div class="menu-actions">
+                {% if menu.aktif %}
+                <span class="badge badge-success">Aktif</span>
+                {% else %}
+                <span class="badge badge-warning">Tidak Aktif</span>
+                {% endif %}
+                <a href="{% url 'backend:menu_edit' menu.id %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form method="POST" action="{% url 'backend:menu_delete' menu.id %}" style="display: inline;" 
+                      onsubmit="return confirm('Yakin ingin menghapus menu ini?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </li>
+        
+        {% for submenu in menu.children.all %}
+        <li class="menu-item submenu" data-id="{{ submenu.id }}">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-grip-vertical" style="color: #999;"></i>
+                <i class="fas fa-level-up-alt fa-rotate-90" style="color: #999;"></i>
+                {% if submenu.icon %}
+                <i class="{{ submenu.icon }}" style="color: var(--primary-color);"></i>
+                {% else %}
+                <i class="fas fa-link" style="color: var(--primary-color);"></i>
+                {% endif %}
+                <div>
+                    <strong>{{ submenu.nama }}</strong>
+                    <small style="display: block; color: #999;">/{{ submenu.slug }}</small>
+                </div>
+            </div>
+            <div class="menu-actions">
+                {% if submenu.aktif %}
+                <span class="badge badge-success">Aktif</span>
+                {% else %}
+                <span class="badge badge-warning">Tidak Aktif</span>
+                {% endif %}
+                <a href="{% url 'backend:menu_edit' submenu.id %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form method="POST" action="{% url 'backend:menu_delete' submenu.id %}" style="display: inline;"
+                      onsubmit="return confirm('Yakin ingin menghapus menu ini?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+        {% empty %}
+        <li style="text-align: center; padding: 40px; color: #999;">
+            <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+            Belum ada menu. Tambahkan menu pertama Anda!
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    var el = document.getElementById('menuList');
+    if (el) {
+        var sortable = Sortable.create(el, {
+            animation: 150,
+            handle: '.fa-grip-vertical',
+            onEnd: function (evt) {
+                var items = [];
+                $('.menu-item').each(function(index) {
+                    items.push({
+                        id: $(this).data('id'),
+                        position: index
+                    });
+                });
+                
+                $.ajax({
+                    url: '{% url "backend:menu_reorder" %}',
+                    method: 'POST',
+                    data: JSON.stringify(items),
+                    contentType: 'application/json',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    success: function(response) {
+                        console.log('Menu reordered');
+                    }
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

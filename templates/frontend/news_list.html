@@ -1,0 +1,76 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Berita & Pengumuman - {{ profile.nama_desa }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1>Berita & Pengumuman</h1>
+        <p style="margin-top: 15px; font-size: 18px; opacity: 0.9;">Informasi terkini seputar kegiatan dan pengumuman desa</p>
+    </div>
+</div>
+
+<!-- News Content -->
+<div class="page-content">
+    <div class="container">
+        <!-- Category Filter -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <a href="{% url 'frontend:news_list' %}" class="btn {% if not selected_kategori %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                Semua
+            </a>
+            <a href="?kategori=berita" class="btn {% if selected_kategori == 'berita' %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                <i class="fas fa-newspaper"></i> Berita
+            </a>
+            <a href="?kategori=pengumuman" class="btn {% if selected_kategori == 'pengumuman' %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                <i class="fas fa-bullhorn"></i> Pengumuman
+            </a>
+            <a href="?kategori=agenda" class="btn {% if selected_kategori == 'agenda' %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                <i class="fas fa-calendar-alt"></i> Agenda
+            </a>
+        </div>
+
+        <!-- News Grid -->
+        {% if news %}
+        <div class="card-grid">
+            {% for item in news %}
+            <div class="card">
+                {% if item.featured_image %}
+                <div class="card-image">
+                    <img src="{{ item.featured_image.url }}" alt="{{ item.judul }}">
+                    <span class="card-badge">{{ item.get_kategori_display }}</span>
+                </div>
+                {% else %}
+                <div class="card-image" style="background: var(--gradient-1); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-newspaper" style="font-size: 60px; color: white; opacity: 0.5;"></i>
+                    <span class="card-badge">{{ item.get_kategori_display }}</span>
+                </div>
+                {% endif %}
+                <div class="card-content">
+                    <h3 class="card-title">{{ item.judul }}</h3>
+                    <p class="card-text">{{ item.content|striptags|truncatewords:20 }}</p>
+                    <div class="card-meta">
+                        <span><i class="far fa-calendar"></i> {{ item.publish_date|date:"d M Y" }}</span>
+                        <span><i class="far fa-eye"></i> {{ item.views }} views</span>
+                    </div>
+                    <a href="{% url 'frontend:news_detail' item.slug %}" class="btn btn-secondary" style="margin-top: 15px;">
+                        Baca Selengkapnya <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 80px 20px;">
+            <i class="fas fa-newspaper" style="font-size: 80px; color: #ddd; margin-bottom: 20px; display: block;"></i>
+            <h3 style="font-size: 24px; margin-bottom: 15px; color: var(--dark);">Belum Ada Berita</h3>
+            <p style="color: #666;">Berita dan pengumuman sedang dalam proses pengisian.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

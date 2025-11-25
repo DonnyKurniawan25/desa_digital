@@ -1,0 +1,38 @@
+{% extends 'backend/base_backend.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-images"></i> Galeri Foto</h2>
+        <a href="{% url 'backend:gallery_create' %}" class="btn btn-primary">
+            <i class="fas fa-upload"></i> Upload Gambar
+        </a>
+    </div>
+
+    <div class="gallery-grid">
+        {% for item in galleries %}
+        <div class="gallery-item">
+            <img src="{{ item.image.url }}" alt="{{ item.judul }}">
+            <div class="gallery-item-overlay">
+                <p style="margin-bottom: 8px; font-weight: 600;">{{ item.judul }}</p>
+                <div style="display: flex; gap: 5px; justify-content: space-between; align-items: center;">
+                    <span class="badge badge-success">{{ item.get_kategori_display }}</span>
+                    <form method="POST" action="{% url 'backend:gallery_delete' item.id %}" style="display: inline;"
+                          onsubmit="return confirm('Yakin ingin menghapus gambar ini?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #999;">
+            <i class="fas fa-images" style="font-size: 60px; margin-bottom: 20px; display: block;"></i>
+            <p>Belum ada gambar di galeri</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

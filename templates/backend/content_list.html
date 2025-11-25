@@ -1,0 +1,64 @@
+{% extends 'backend/base_backend.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-file-alt"></i> Daftar Konten</h2>
+        <a href="{% url 'backend:content_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Tambah Konten
+        </a>
+    </div>
+
+    {% if menus_without_content %}
+    <div class="alert alert-warning" style="margin: 20px 0;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>Perhatian!</strong> Ada {{ menus_without_content.count }} menu yang belum memiliki konten.
+        <a href="{% url 'backend:content_create' %}" style="text-decoration: underline;">Tambah konten sekarang</a>
+    </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Menu</th>
+                    <th>Judul Konten</th>
+                    <th>Status</th>
+                    <th>Views</th>
+                    <th>Terakhir Update</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for content in contents %}
+                <tr>
+                    <td><strong>{{ content.menu.nama }}</strong></td>
+                    <td>{{ content.judul }}</td>
+                    <td>
+                        {% if content.status == 'published' %}
+                        <span class="badge badge-success">Published</span>
+                        {% else %}
+                        <span class="badge badge-warning">Draft</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ content.views }}</td>
+                    <td>{{ content.updated_at|date:"d M Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'backend:content_edit' content.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                        Belum ada konten
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

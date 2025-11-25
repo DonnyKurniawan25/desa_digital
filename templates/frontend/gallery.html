@@ -1,0 +1,66 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Galeri - {{ profile.nama_desa }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1>Galeri Kegiatan</h1>
+        <p style="margin-top: 15px; font-size: 18px; opacity: 0.9;">Dokumentasi foto kegiatan dan program desa</p>
+    </div>
+</div>
+
+<!-- Gallery Content -->
+<div class="page-content">
+    <div class="container">
+        <!-- Category Filter -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <a href="{% url 'frontend:gallery' %}" class="btn {% if not selected_kategori %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                Semua
+            </a>
+            <a href="?kategori=kegiatan" class="btn {% if selected_kategori == 'kegiatan' %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                <i class="fas fa-users"></i> Kegiatan
+            </a>
+            <a href="?kategori=infrastruktur" class="btn {% if selected_kategori == 'infrastruktur' %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                <i class="fas fa-building"></i> Infrastruktur
+            </a>
+            <a href="?kategori=wisata" class="btn {% if selected_kategori == 'wisata' %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                <i class="fas fa-map-marked-alt"></i> Wisata
+            </a>
+            <a href="?kategori=lainnya" class="btn {% if selected_kategori == 'lainnya' %}btn-secondary{% else %}btn-primary{% endif %}" 
+               style="margin: 5px;">
+                <i class="fas fa-ellipsis-h"></i> Lainnya
+            </a>
+        </div>
+
+        <!-- Gallery Grid -->
+        {% if galleries %}
+        <div class="gallery-grid">
+            {% for item in galleries %}
+            <div class="gallery-item">
+                <img src="{{ item.image.url }}" alt="{{ item.judul }}">
+                <div class="gallery-overlay">
+                    <h4 style="font-size: 18px; margin-bottom: 5px;">{{ item.judul }}</h4>
+                    <p style="font-size: 14px; opacity: 0.9;">{{ item.get_kategori_display }}</p>
+                    {% if item.deskripsi %}
+                    <p style="font-size: 13px; margin-top: 10px; opacity: 0.8;">{{ item.deskripsi|truncatewords:10 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 80px 20px;">
+            <i class="fas fa-images" style="font-size: 80px; color: #ddd; margin-bottom: 20px; display: block;"></i>
+            <h3 style="font-size: 24px; margin-bottom: 15px; color: var(--dark);">Belum Ada Foto</h3>
+            <p style="color: #666;">Galeri foto sedang dalam proses pengisian.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

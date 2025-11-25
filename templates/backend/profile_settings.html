@@ -1,0 +1,138 @@
+{% extends 'backend/base_backend.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-cog"></i> Pengaturan Profil Desa</h2>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <h3 style="margin: 30px 0 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">
+            <i class="fas fa-info-circle"></i> Informasi Dasar
+        </h3>
+
+        <div class="form-group">
+            <label for="nama_desa">Nama Desa *</label>
+            <input type="text" id="nama_desa" name="nama_desa" class="form-control" 
+                   value="{{ profile.nama_desa|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="alamat">Alamat *</label>
+            <textarea id="alamat" name="alamat" class="form-control" rows="3" required>{{ profile.alamat|default:'' }}</textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label for="kode_pos">Kode Pos</label>
+                <input type="text" id="kode_pos" name="kode_pos" class="form-control" 
+                       value="{{ profile.kode_pos|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="telepon">Telepon</label>
+                <input type="text" id="telepon" name="telepon" class="form-control" 
+                       value="{{ profile.telepon|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control" 
+                       value="{{ profile.email|default:'' }}">
+            </div>
+        </div>
+
+        <h3 style="margin: 30px 0 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">
+            <i class="fas fa-image"></i> Logo & Gambar
+        </h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="logo">Logo Desa</label>
+                {% if profile.logo %}
+                <div style="margin-bottom: 10px;">
+                    <img src="{{ profile.logo.url }}" style="max-width: 150px; border-radius: 8px;">
+                </div>
+                {% endif %}
+                <input type="file" id="logo" name="logo" class="form-control" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="banner">Banner</label>
+                {% if profile.banner %}
+                <div style="margin-bottom: 10px;">
+                    <img src="{{ profile.banner.url }}" style="max-width: 150px; border-radius: 8px;">
+                </div>
+                {% endif %}
+                <input type="file" id="banner" name="banner" class="form-control" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="foto_kepala_desa">Foto Kepala Desa</label>
+                {% if profile.foto_kepala_desa %}
+                <div style="margin-bottom: 10px;">
+                    <img src="{{ profile.foto_kepala_desa.url }}" style="max-width: 150px; border-radius: 8px;">
+                </div>
+                {% endif %}
+                <input type="file" id="foto_kepala_desa" name="foto_kepala_desa" class="form-control" accept="image/*">
+            </div>
+        </div>
+
+        <h3 style="margin: 30px 0 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">
+            <i class="fas fa-book"></i> Visi, Misi & Sejarah
+        </h3>
+
+        <div class="form-group">
+            <label for="nama_kepala_desa">Nama Kepala Desa</label>
+            <input type="text" id="nama_kepala_desa" name="nama_kepala_desa" class="form-control" 
+                   value="{{ profile.nama_kepala_desa|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="visi">Visi</label>
+            <textarea id="visi" name="visi" class="form-control" rows="4">{{ profile.visi|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="misi">Misi</label>
+            <textarea id="misi" name="misi" class="form-control" rows="6">{{ profile.misi|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="sejarah">Sejarah Desa</label>
+            <textarea id="sejarah" name="sejarah" class="form-control" rows="8">{{ profile.sejarah|default:'' }}</textarea>
+        </div>
+
+        <h3 style="margin: 30px 0 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">
+            <i class="fas fa-share-alt"></i> Social Media
+        </h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label for="facebook">Facebook URL</label>
+                <input type="url" id="facebook" name="facebook" class="form-control" 
+                       value="{{ profile.facebook|default:'' }}" placeholder="https://facebook.com/...">
+            </div>
+            <div class="form-group">
+                <label for="instagram">Instagram URL</label>
+                <input type="url" id="instagram" name="instagram" class="form-control" 
+                       value="{{ profile.instagram|default:'' }}" placeholder="https://instagram.com/...">
+            </div>
+            <div class="form-group">
+                <label for="twitter">Twitter URL</label>
+                <input type="url" id="twitter" name="twitter" class="form-control" 
+                       value="{{ profile.twitter|default:'' }}" placeholder="https://twitter.com/...">
+            </div>
+            <div class="form-group">
+                <label for="youtube">YouTube URL</label>
+                <input type="url" id="youtube" name="youtube" class="form-control" 
+                       value="{{ profile.youtube|default:'' }}" placeholder="https://youtube.com/...">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 40px; padding-top: 20px; border-top: 2px solid var(--border-color);">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Simpan Perubahan
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

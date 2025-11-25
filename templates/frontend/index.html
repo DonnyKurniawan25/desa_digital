@@ -1,0 +1,161 @@
+{% extends 'frontend/base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Selamat Datang di {{ profile.nama_desa|default:"Desa Digital" }}</h1>
+            <p>{{ profile.visi|default:"Website resmi pemerintah desa yang menyediakan informasi dan layanan terpadu untuk masyarakat" }}</p>
+            <a href="{% url 'frontend:news_list' %}" class="btn btn-primary">
+                <i class="fas fa-newspaper"></i> Lihat Berita Terbaru
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+{% if profile %}
+<section class="section stats">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">{{ menus|length }}</span>
+                <span class="stat-label">Menu Layanan</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ recent_news|length }}</span>
+                <span class="stat-number">+</span>
+                <span class="stat-label">Berita & Pengumuman</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ galleries|length }}</span>
+                <span class="stat-number">+</span>
+                <span class="stat-label">Dokumentasi Kegiatan</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Layanan Informasi</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Profil Singkat -->
+{% if profile.nama_kepala_desa %}
+<section class="section" style="background: var(--light);">
+    <div class="container">
+        <div class="section-header">
+            <h2>Profil Kepala Desa</h2>
+        </div>
+        <div style="display: flex; gap: 40px; align-items: center; max-width: 900px; margin: 0 auto; flex-wrap: wrap; justify-content: center;">
+            {% if profile.foto_kepala_desa %}
+            <div>
+                <img src="{{ profile.foto_kepala_desa.url }}" alt="{{ profile.nama_kepala_desa }}" 
+                     style="width: 250px; height: 250px; object-fit: cover; border-radius: 20px; box-shadow: var(--shadow-md);">
+            </div>
+            {% endif %}
+            <div style="flex: 1; min-width: 300px;">
+                <h3 style="font-size: 32px; margin-bottom: 10px; color: var(--dark);">{{ profile.nama_kepala_desa }}</h3>
+                <p style="font-size: 18px; color: #666; margin-bottom: 20px;">Kepala Desa {{ profile.nama_desa }}</p>
+                {% if profile.visi %}
+                <p style="line-height: 1.8; color: var(--text-color);">{{ profile.visi|truncatewords:30 }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Berita Terbaru -->
+{% if recent_news %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Berita & Pengumuman Terbaru</h2>
+            <p>Informasi terkini seputar kegiatan dan pengumuman desa</p>
+        </div>
+        <div class="card-grid">
+            {% for news in recent_news|slice:":3" %}
+            <div class="card">
+                {% if news.featured_image %}
+                <div class="card-image">
+                    <img src="{{ news.featured_image.url }}" alt="{{ news.judul }}">
+                    <span class="card-badge">{{ news.get_kategori_display }}</span>
+                </div>
+                {% else %}
+                <div class="card-image" style="background: var(--gradient-1); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-newspaper" style="font-size: 60px; color: white; opacity: 0.5;"></i>
+                    <span class="card-badge">{{ news.get_kategori_display }}</span>
+                </div>
+                {% endif %}
+                <div class="card-content">
+                    <h3 class="card-title">{{ news.judul }}</h3>
+                    <p class="card-text">{{ news.content|striptags|truncatewords:20 }}</p>
+                    <div class="card-meta">
+                        <span><i class="far fa-calendar"></i> {{ news.publish_date|date:"d M Y" }}</span>
+                        <span><i class="far fa-eye"></i> {{ news.views }} views</span>
+                    </div>
+                    <a href="{% url 'frontend:news_detail' news.slug %}" class="btn btn-secondary" style="margin-top: 15px;">
+                        Baca Selengkapnya <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'frontend:news_list' %}" class="btn btn-secondary">
+                Lihat Semua Berita <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Galeri -->
+{% if galleries %}
+<section class="section" style="background: var(--light);">
+    <div class="container">
+        <div class="section-header">
+            <h2>Galeri Kegiatan</h2>
+            <p>Dokumentasi foto kegiatan dan program desa</p>
+        </div>
+        <div class="gallery-grid">
+            {% for item in galleries %}
+            <div class="gallery-item">
+                <img src="{{ item.image.url }}" alt="{{ item.judul }}">
+                <div class="gallery-overlay">
+                    <h4>{{ item.judul }}</h4>
+                    <p>{{ item.get_kategori_display }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'frontend:gallery' %}" class="btn btn-secondary">
+                Lihat Semua Foto <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Call to Action -->
+<section class="section" style="background: var(--gradient-1); color: white; text-align: center;">
+    <div class="container">
+        <h2 style="font-size: 42px; margin-bottom: 20px;">Punya Pertanyaan atau Saran?</h2>
+        <p style="font-size: 18px; margin-bottom: 30px; opacity: 0.9;">Kami siap melayani dan mendengarkan aspirasi Anda</p>
+        {% if profile.telepon %}
+        <a href="tel:{{ profile.telepon }}" class="btn btn-primary" style="margin-right: 15px;">
+            <i class="fas fa-phone"></i> Hubungi Kami
+        </a>
+        {% endif %}
+        {% if profile.email %}
+        <a href="mailto:{{ profile.email }}" class="btn btn-primary">
+            <i class="fas fa-envelope"></i> Kirim Email
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

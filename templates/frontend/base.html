@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ profile.nama_desa }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Website resmi {{ profile.nama_desa }}{% endblock %}">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/frontend.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <!-- Top Bar -->
+        <div class="header-top">
+            <div class="container">
+                <div class="header-top-content">
+                    <div class="header-contact">
+                        {% if profile.telepon %}
+                        <span><i class="fas fa-phone"></i> {{ profile.telepon }}</span>
+                        {% endif %}
+                        {% if profile.email %}
+                        <span><i class="fas fa-envelope"></i> {{ profile.email }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="header-social">
+                        {% if profile.facebook %}
+                        <a href="{{ profile.facebook }}" target="_blank"><i class="fab fa-facebook"></i></a>
+                        {% endif %}
+                        {% if profile.instagram %}
+                        <a href="{{ profile.instagram }}" target="_blank"><i class="fab fa-instagram"></i></a>
+                        {% endif %}
+                        {% if profile.twitter %}
+                        <a href="{{ profile.twitter }}" target="_blank"><i class="fab fa-twitter"></i></a>
+                        {% endif %}
+                        {% if profile.youtube %}
+                        <a href="{{ profile.youtube }}" target="_blank"><i class="fab fa-youtube"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Header -->
+        <div class="header-main">
+            <div class="container">
+                <div class="header-content">
+                    <a href="{% url 'frontend:index' %}" class="logo">
+                        {% if profile.logo %}
+                        <img src="{{ profile.logo.url }}" alt="{{ profile.nama_desa }}">
+                        {% else %}
+                        <i class="fas fa-city" style="font-size: 50px; color: var(--primary-color);"></i>
+                        {% endif %}
+                        <div class="logo-text">
+                            <h1>{{ profile.nama_desa|default:"Desa Digital" }}</h1>
+                            <p>{{ profile.alamat|default:"Website Resmi" }}</p>
+                        </div>
+                    </a>
+
+                    <button class="mobile-menu-toggle" onclick="toggleMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+
+                    <nav class="navbar" id="navbar">
+                        <a href="{% url 'frontend:index' %}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                            <i class="fas fa-home"></i> Beranda
+                        </a>
+                        {% for menu in menus %}
+                        <a href="{% url 'frontend:page' menu.slug %}" class="nav-link {% if request.path == menu.get_absolute_url %}active{% endif %}">
+                            {% if menu.icon %}<i class="{{ menu.icon }}"></i>{% endif %}
+                            {{ menu.nama }}
+                        </a>
+                        {% endfor %}
+                        <a href="{% url 'frontend:gallery' %}" class="nav-link">
+                            <i class="fas fa-images"></i> Galeri
+                        </a>
+                        <a href="{% url 'frontend:news_list' %}" class="nav-link">
+                            <i class="fas fa-newspaper"></i> Berita
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <h3>{{ profile.nama_desa|default:"Desa Digital" }}</h3>
+                    <p>{{ profile.alamat|default:"" }}</p>
+                    {% if profile.telepon %}
+                    <p><i class="fas fa-phone"></i> {{ profile.telepon }}</p>
+                    {% endif %}
+                    {% if profile.email %}
+                    <p><i class="fas fa-envelope"></i> {{ profile.email }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="footer-links">
+                    <h3>Menu</h3>
+                    <ul>
+                        <li><a href="{% url 'frontend:index' %}">Beranda</a></li>
+                        {% for menu in menus|slice:":4" %}
+                        <li><a href="{{ menu.get_absolute_url }}">{{ menu.nama }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h3>Informasi</h3>
+                    <ul>
+                        <li><a href="{% url 'frontend:gallery' %}">Galeri</a></li>
+                        <li><a href="{% url 'frontend:news_list' %}">Berita</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h3>Ikuti Kami</h3>
+                    <ul>
+                        {% if profile.facebook %}
+                        <li><a href="{{ profile.facebook }}" target="_blank"><i class="fab fa-facebook"></i> Facebook</a></li>
+                        {% endif %}
+                        {% if profile.instagram %}
+                        <li><a href="{{ profile.instagram }}" target="_blank"><i class="fab fa-instagram"></i> Instagram</a></li>
+                        {% endif %}
+                        {% if profile.twitter %}
+                        <li><a href="{{ profile.twitter }}" target="_blank"><i class="fab fa-twitter"></i> Twitter</a></li>
+                        {% endif %}
+                        {% if profile.youtube %}
+                        <li><a href="{{ profile.youtube }}" target="_blank"><i class="fab fa-youtube"></i> YouTube</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; {{ year|default:"2025" }} {{ profile.nama_desa|default:"Desa Digital" }}. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {% load static %}
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

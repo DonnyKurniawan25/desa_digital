@@ -1,0 +1,103 @@
+{% extends 'backend/base_backend.html' %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="fas fa-bars"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ total_menu }}</h3>
+            <p>Total Menu</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ total_content }}</h3>
+            <p>Total Konten</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="fas fa-newspaper"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ total_news }}</h3>
+            <p>Total Berita</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <i class="fas fa-images"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ total_gallery }}</h3>
+            <p>Total Galeri</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent News -->
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-newspaper"></i> Berita Terbaru</h2>
+        <a href="{% url 'backend:news_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Tambah Berita
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Judul</th>
+                    <th>Kategori</th>
+                    <th>Tanggal</th>
+                    <th>Views</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for news in recent_news %}
+                <tr>
+                    <td>{{ news.judul }}</td>
+                    <td><span class="badge badge-success">{{ news.get_kategori_display }}</span></td>
+                    <td>{{ news.publish_date|date:"d M Y" }}</td>
+                    <td>{{ news.views }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #999;">Belum ada berita</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-bolt"></i> Aksi Cepat</h2>
+    </div>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <a href="{% url 'backend:menu_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Tambah Menu
+        </a>
+        <a href="{% url 'backend:content_create' %}" class="btn btn-success">
+            <i class="fas fa-file-plus"></i> Tambah Konten
+        </a>
+        <a href="{% url 'backend:gallery_create' %}" class="btn btn-info">
+            <i class="fas fa-image"></i> Upload Gambar
+        </a>
+        <a href="{% url 'backend:profile_settings' %}" class="btn btn-warning">
+            <i class="fas fa-cog"></i> Pengaturan
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'backend/base_backend.html' %}
+
+{% block extra_css %}
+<link href="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-newspaper"></i> Daftar Berita</h2>
+        <a href="{% url 'backend:news_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Tambah Berita
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Judul</th>
+                    <th>Kategori</th>
+                    <th>Status</th>
+                    <th>Tanggal Publish</th>
+                    <th>Views</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in news %}
+                <tr>
+                    <td><strong>{{ item.judul }}</strong></td>
+                    <td><span class="badge badge-success">{{ item.get_kategori_display }}</span></td>
+                    <td>
+                        {% if item.status == 'published' %}
+                        <span class="badge badge-success">Published</span>
+                        {% else %}
+                        <span class="badge badge-warning">Draft</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.publish_date|date:"d M Y H:i" }}</td>
+                    <td>{{ item.views }}</td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <a href="{% url 'backend:news_edit' item.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="POST" action="{% url 'backend:news_delete' item.id %}" style="display: inline;"
+                                  onsubmit="return confirm('Yakin ingin menghapus berita ini?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                        Belum ada berita
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
